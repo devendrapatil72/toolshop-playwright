@@ -14,7 +14,11 @@ export default defineConfig({
   workers,
   timeout: 60_000,
   expect: { timeout: 10_000 },
-  reporter: [['list'], ['html', { open: 'never' }]],
+  // On CI the `github` reporter also writes failures as annotations on the run page, so they are
+  // readable without downloading the HTML report artifact.
+  reporter: env.isCI
+    ? [['github'], ['list'], ['html', { open: 'never' }]]
+    : [['list'], ['html', { open: 'never' }]],
   use: {
     baseURL: env.uiBaseUrl,
     testIdAttribute: 'data-test',

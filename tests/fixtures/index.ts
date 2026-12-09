@@ -10,6 +10,7 @@ import { CheckoutPage } from '../../src/pages/CheckoutPage';
 import { LoginPage } from '../../src/pages/LoginPage';
 import { ProductDetailPage } from '../../src/pages/ProductDetailPage';
 import { ProductsPage } from '../../src/pages/ProductsPage';
+import { watchPage } from './ciDiagnostics';
 
 export interface AuthenticatedUser extends TestUser {
   token: string;
@@ -60,6 +61,14 @@ export const test = base.extend<Fixtures>({
       window.localStorage.setItem('auth-token', value);
     }, token);
     await use({ ...newUser, token });
+  },
+
+  // Same page as Playwright's own fixture; on failure it also records what the browser saw
+  // (Cloudflare challenge, failed API calls, rendered data-test hooks). API-only tests never use it.
+  page: async ({ page }, use, testInfo) => {
+    const diagnostics = watchPage(page);
+    await use(page);
+    if (testInfo.status !== testInfo.expectedStatus) await diagnostics.report(testInfo);
   },
 
   loginPage: async ({ page }, use) => use(new LoginPage(page)),

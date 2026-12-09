@@ -157,3 +157,7 @@ document.
      an HTTP `QUERY` request; response waiting was changed to match on path instead of method.
 - **Human review:** the candidate must read and understand every file and run the suite before
   submitting; passing results must come from a real run.
+
+## CI status
+
+The latest GitHub Actions run reported 30 passed and 8 failed out of 38 tests. API tests passed; UI authentication and checkout tests failed in Chromium and Firefox. These CI failures remain unresolved. Local passing results do not imply that CI is fully passing.
