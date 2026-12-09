@@ -160,4 +160,19 @@ document.
 
 ## CI status
 
-The latest GitHub Actions run reported 30 passed and 8 failed out of 38 tests. API tests passed; UI authentication and checkout tests failed in Chromium and Firefox. These CI failures remain unresolved. Local passing results do not imply that CI is fully passing.
+**Unresolved.** The latest inspected GitHub Actions run (#5, commit `ea646aa`) reported 30 passed and 8 failed out of 38. `npm ci`, the static checks, the browser install and all API tests passed. Local passing results do not imply that CI passes.
+
+The 8 failures are 4 tests, each failing in Chromium and Firefox (also on retry):
+
+| Test                                      | Failing step                                                                                   |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Login (UI) - logs in a newly created user | `page-title` "My account" not found after the post-login redirect to `/account`                |
+| Hybrid API + UI - injected token          | `page-title` "Invoices" not found on `/account/invoices` (the earlier `/account` check passed) |
+| Cart and checkout - buys two products     | `product-name` not visible after `page.goto('/product/{id}')`                                  |
+| Cart and checkout - updating a quantity   | same, on the second product page (`checkout.spec.ts:92`)                                       |
+
+In the three tests where the order is identifiable (login, hybrid, checkout quantity), the first full page load succeeded and the failure was on a later one. Product discovery, sorting and the negative login tests, which each need one page load, passed.
+
+**Cause: not confirmed.** A Cloudflare security check on GitHub-hosted runners is suspected from earlier report artifacts. Since commit `ea646aa`, failed UI tests record `cloudflareChallenge`, failed API calls and rendered `data-test` hooks (`tests/fixtures/ciDiagnostics.ts`); on the last attempt the summary is also raised as a `ci-diagnostics` annotation on the run. Read that output before changing any test.
+
+If Cloudflare is confirmed, the UI and hybrid tests cannot pass reliably from GitHub-hosted runners unless the site owner allowlists them, or the tests run against an approved environment by setting `UI_BASE_URL` and `API_URL`. No bypass of the site's protection is attempted or planned.

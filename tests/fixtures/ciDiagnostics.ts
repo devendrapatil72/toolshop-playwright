@@ -92,6 +92,26 @@ export function watchPage(page: Page): { report: (testInfo: TestInfo) => Promise
       });
       // Also written to stdout so it is visible directly in the GitHub Actions log.
       console.log(`[ci-diagnostics] ${JSON.stringify(payload)}`);
+      // On the last attempt, a short summary is raised as a run annotation too, so the cause can be
+      // read from the run page (and the Checks API) without opening the full log.
+      if (process.env.GITHUB_ACTIONS === 'true' && testInfo.retry === testInfo.project.retries) {
+        const summary = JSON.stringify({
+          cloudflareChallenge: payload.cloudflareChallenge,
+          title: payload.title,
+          url: payload.url,
+          hasAuthToken: payload.hasAuthToken,
+          renderedDataTests: payload.renderedDataTests.slice(0, 8),
+          failedResponses: payload.failedResponses.slice(0, 4),
+          failedRequests: payload.failedRequests.slice(0, 4),
+          consoleErrors: payload.consoleErrors.slice(0, 2),
+        });
+        const message = `${payload.test} ${summary}`
+          .slice(0, 1_500)
+          .replace(/%/g, '%25')
+          .replace(/\r/g, '%0D')
+          .replace(/\n/g, '%0A');
+        console.log(`::notice title=ci-diagnostics::${message}`);
+      }
     },
   };
 }
