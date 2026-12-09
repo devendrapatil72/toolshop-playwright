@@ -1,0 +1,6 @@
+node_modules/
+.env
+blob-report/
+playwright/.cache/
+*.zip
+.DS_Store
